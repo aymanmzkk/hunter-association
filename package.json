@@ -1,0 +1,17 @@
+{
+  "name": "hunter-association",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hunter Association — registry, missions, licenses, rankings, statistics and reports.",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "setup": "npm run install:all && npm --prefix server exec prisma migrate deploy && npm --prefix server run db:seed",
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

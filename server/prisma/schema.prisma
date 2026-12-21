@@ -1,0 +1,164 @@
+// Hunter Association — relational model (SQLite via Prisma)
+// Enumerations are stored as strings (SQLite has no native enums) and
+// validated in the API layer with zod (see src/lib/constants.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("HUNTER") // ADMIN | HUNTER
+  active       Boolean   @default(true)
+  hunterId     String?   @unique
+  hunter       Hunter?   @relation(fields: [hunterId], references: [id], onDelete: SetNull)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  activities   ActivityRecord[] @relation("ActorActivities")
+}
+
+model Hunter {
+  id           String    @id @default(cuid())
+  code         String    @unique // public Hunter ID, e.g. HA-0007
+  fullName     String
+  email        String    @unique
+  portraitUrl  String?
+  emblemColor  String    @default("#c9a24a")
+  nenType      String    @default("Enhancer")
+  dateOfBirth  DateTime?
+  origin       String
+  registeredAt DateTime  @default(now())
+  specialty    String
+  xp           Int       @default(0) // cached sum of XPTransaction.amount
+  reputation   Int       @default(50) // 0..100
+  description  String    @default("")
+  status       String    @default("ACTIVE") // ACTIVE | INACTIVE | RETIRED
+  isSample     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user         User?
+  license      HunterLicense?
+  assignments  MissionAssignment[]
+  achievements HunterAchievement[]
+  xpLog        XPTransaction[]
+  activities   ActivityRecord[]
+
+  @@index([specialty])
+  @@index([xp])
+}
+
+model Mission {
+  id          String    @id @default(cuid())
+  code        String    @unique // e.g. M-0042
+  title       String
+  description String    @default("")
+  category    String
+  difficulty  String // E | D | C | B | A | S
+  reward      Int       @default(0) // Jenny paid out on completion
+  status      String    @default("AVAILABLE") // AVAILABLE | ASSIGNED | IN_PROGRESS | COMPLETED | CANCELLED
+  createdAt   DateTime  @default(now())
+  deadline    DateTime?
+  completedAt DateTime?
+  isSample    Boolean   @default(false)
+  updatedAt   DateTime  @updatedAt
+
+  assignments MissionAssignment[]
+  xpLog       XPTransaction[]
+  activities  ActivityRecord[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model MissionAssignment {
+  id         String   @id @default(cuid())
+  missionId  String
+  hunterId   String
+  assignedAt DateTime @default(now())
+  mission    Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  hunter     Hunter   @relation(fields: [hunterId], references: [id], onDelete: Cascade)
+
+  @@unique([missionId, hunterId])
+}
+
+model HunterLicense {
+  id               String   @id @default(cuid())
+  number           String   @unique // e.g. 405-1998-0007
+  hunterId         String   @unique
+  hunter           Hunter   @relation(fields: [hunterId], references: [id], onDelete: Cascade)
+  issuedAt         DateTime
+  expiresAt        DateTime
+  status           String   @default("ACTIVE") // ACTIVE | SUSPENDED | EXPIRED
+  suspensionReason String?
+  isSample         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Achievement {
+  id          String @id @default(cuid())
+  key         String @unique
+  name        String
+  description String
+  icon        String // lucide icon name
+  tier        String // BRONZE | SILVER | GOLD
+
+  holders HunterAchievement[]
+}
+
+model HunterAchievement {
+  id            String      @id @default(cuid())
+  hunterId      String
+  achievementId String
+  awardedAt     DateTime    @default(now())
+  hunter        Hunter      @relation(fields: [hunterId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([hunterId, achievementId])
+}
+
+// Every XP change is a transaction; Hunter.xp is their sum.
+// The (hunterId, missionId) unique key guarantees a mission can only pay a hunter once.
+model XPTransaction {
+  id        String   @id @default(cuid())
+  hunterId  String
+  missionId String?
+  amount    Int
+  reason    String
+  createdAt DateTime @default(now())
+  hunter    Hunter   @relation(fields: [hunterId], references: [id], onDelete: Cascade)
+  mission   Mission? @relation(fields: [missionId], references: [id], onDelete: SetNull)
+
+  @@unique([hunterId, missionId])
+  @@index([createdAt])
+}
+
+model ActivityRecord {
+  id        String   @id @default(cuid())
+  type      String // HUNTER_CREATED, MISSION_COMPLETED, LICENSE_SUSPENDED, ...
+  message   String
+  hunterId  String?
+  missionId String?
+  actorId   String?
+  createdAt DateTime @default(now())
+  hunter    Hunter?  @relation(fields: [hunterId], references: [id], onDelete: SetNull)
+  mission   Mission? @relation(fields: [missionId], references: [id], onDelete: SetNull)
+  actor     User?    @relation("ActorActivities", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model Setting {
+  key   String @id
+  value String
+}

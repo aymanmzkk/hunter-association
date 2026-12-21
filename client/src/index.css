@@ -1,0 +1,174 @@
+@import 'tailwindcss';
+@import '@fontsource/cinzel/500.css';
+@import '@fontsource/cinzel/700.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+ * Hunter Association design tokens.
+ * Palette taken from the Association emblem: ink black, paper white and emblem red (#c52038).
+ * The --gold* token names are kept for compatibility; they now carry the emblem red.
+ * Status colours (green, blue, amber…) stay so states remain readable.
+ */
+:root,
+[data-theme='dark'] {
+  --bg: #08080a;
+  --bg-2: #0e0e11;
+  --surface: #141417;
+  --surface-2: #1b1b1f;
+  --surface-3: #242429;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(214 40 66 / 0.45);
+  --text: #f2efec;
+  --text-2: #bdb8b4;
+  --muted: #85807c;
+  --gold: #e02e48;
+  --gold-deep: #9e1a2d;
+  --gold-ink: #ffffff;
+  --green: #4cb85d;
+  --blue: #7cbce3;
+  --scarlet: #ff5a6e;
+  --navy: #8a9ad8;
+  --magenta: #cf5cb5;
+  --amber: #e7a03c;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  --grain-opacity: 0.035;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f4f3f1;
+  --bg-2: #ebe9e6;
+  --surface: #ffffff;
+  --surface-2: #f7f6f4;
+  --surface-3: #eceae7;
+  --line: rgb(10 10 12 / 0.1);
+  --line-strong: rgb(197 32 56 / 0.45);
+  --text: #0b0b0d;
+  --text-2: #3c3a38;
+  --muted: #74706b;
+  --gold: #c52038;
+  --gold-deep: #8f1426;
+  --gold-ink: #ffffff;
+  --green: #2e8a3f;
+  --blue: #2a77a8;
+  --scarlet: #b3122a;
+  --navy: #34529a;
+  --magenta: #a33a8c;
+  --amber: #b56f10;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 10px 28px -16px rgb(0 0 0 / 0.3);
+  --grain-opacity: 0.025;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-ink: var(--gold-ink);
+  --color-green: var(--green);
+  --color-blue: var(--blue);
+  --color-scarlet: var(--scarlet);
+  --color-navy: var(--navy);
+  --color-magenta: var(--magenta);
+  --color-amber: var(--amber);
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+/* Atmosphere: a faint radial glow + a guilloche-style line field, never louder than the content. */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, color-mix(in oklab, var(--text) 4%, transparent), transparent 60%);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: var(--grain-opacity);
+  background-image: repeating-radial-gradient(circle at 70% 30%, var(--gold) 0 1px, transparent 1px 9px);
+}
+#root { position: relative; z-index: 1; }
+
+::selection { background: color-mix(in oklab, var(--gold) 35%, transparent); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 8px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+@layer components {
+  /* Dossier panel: the base surface of the system, with registry corner ticks. */
+  .panel {
+    position: relative;
+    background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--surface) 92%, var(--bg)));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .panel-ticks::before, .panel-ticks::after {
+    content: ''; position: absolute; width: 12px; height: 12px; pointer-events: none;
+    border-color: var(--line-strong); border-style: solid;
+  }
+  .panel-ticks::before { top: 7px; left: 7px; border-width: 1px 0 0 1px; border-top-left-radius: 4px; }
+  .panel-ticks::after { bottom: 7px; right: 7px; border-width: 0 1px 1px 0; border-bottom-right-radius: 4px; }
+
+  .eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .display { font-family: var(--font-display); letter-spacing: 0.04em; }
+
+  .field-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); margin-bottom: 6px; }
+  .input {
+    width: 100%; height: 38px; padding: 0 12px; border-radius: 10px;
+    background: var(--bg-2); border: 1px solid var(--line); color: var(--text);
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  textarea.input { height: auto; padding: 10px 12px; line-height: 1.5; }
+  .input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 18%, transparent); }
+  .input[aria-invalid='true'] { border-color: var(--scarlet); }
+  select.input { appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 16px) 16px, calc(100% - 11px) 16px; background-size: 5px 5px; background-repeat: no-repeat; }
+
+  .gold-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong), transparent); }
+
+  /* Table used across modules */
+  .ha-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .ha-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); text-align: left; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .ha-table td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .ha-table tbody tr { transition: background .12s; }
+  .ha-table tbody tr:hover { background: color-mix(in oklab, var(--gold) 5%, transparent); }
+}
+
+/* Motion */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(220%) skewX(-20deg); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--gold) 45%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.animate-rise { animation: rise .35s cubic-bezier(.2,.7,.2,1) both; }
+.stagger > * { animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+.stagger > *:nth-child(2) { animation-delay: .04s } .stagger > *:nth-child(3) { animation-delay: .08s } .stagger > *:nth-child(4) { animation-delay: .12s }
+.stagger > *:nth-child(5) { animation-delay: .16s } .stagger > *:nth-child(6) { animation-delay: .2s } .stagger > *:nth-child(7) { animation-delay: .24s } .stagger > *:nth-child(n+8) { animation-delay: .28s }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Printing the on-screen report preview */
+@media print {
+  body::before, body::after, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+}

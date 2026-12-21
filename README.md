@@ -38,6 +38,20 @@ Permissions are enforced on the **server**. `requireAdmin` protects every admin 
 
 ---
 
+## Screenshots
+
+![Login](docs/screenshots/login.png)
+
+| | |
+|---|---|
+| **Dashboard**<br>![Dashboard](docs/screenshots/dashboard.png) | **Hunters**<br>![Hunters](docs/screenshots/hunters.png) |
+| **Hunter profile**<br>![Hunter profile](docs/screenshots/hunter-profile.png) | **Missions**<br>![Missions](docs/screenshots/missions.png) |
+| **Mission detail**<br>![Mission detail](docs/screenshots/mission-detail.png) | **Hunter licences**<br>![Licences](docs/screenshots/licenses.png) |
+| **Rankings & achievements**<br>![Rankings](docs/screenshots/rankings.png) | **Statistics**<br>![Statistics](docs/screenshots/statistics.png) |
+| **Reports Center**<br>![Reports](docs/screenshots/reports.png) | **My Dossier (Hunter view)**<br>![My Dossier](docs/screenshots/my-dossier.png) |
+
+---
+
 ## Technology stack
 
 | Layer | Technology |
